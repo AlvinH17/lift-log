@@ -461,6 +461,7 @@ function viewHistory() {
   let html = `<input id="hist-search" placeholder="Search workouts or exercises" autocomplete="off" style="margin-bottom:8px">`;
   html += `<div id="hist-list"></div>`;
   $app.innerHTML = html;
+  let limit = 100; // render in pages so long histories stay fast
   const render = (q) => {
     const nq = norm(q);
     const list = nq
@@ -472,7 +473,7 @@ function viewHistory() {
       : all;
     let out = "";
     let month = "";
-    for (const s of list.slice(0, 300)) {
+    for (const s of list.slice(0, limit)) {
       const m = s.date.slice(0, 7);
       if (m !== month) {
         if (month) out += `</div>`;
@@ -483,13 +484,26 @@ function viewHistory() {
       out += sessionListItem(s);
     }
     if (month) out += `</div>`;
+    if (list.length > limit) {
+      out += `<button class="block" id="more">Show older workouts (${list.length - limit} more)</button>`;
+    }
     $app.querySelector("#hist-list").innerHTML =
       out || `<div class="empty">No matches.</div>`;
+    const more = $app.querySelector("#more");
+    if (more) {
+      more.addEventListener("click", () => {
+        limit += 100;
+        render(q);
+      });
+    }
   };
   render("");
   $app
     .querySelector("#hist-search")
-    .addEventListener("input", (ev) => render(ev.target.value));
+    .addEventListener("input", (ev) => {
+      limit = 100;
+      render(ev.target.value);
+    });
 }
 
 function viewSession(id) {
